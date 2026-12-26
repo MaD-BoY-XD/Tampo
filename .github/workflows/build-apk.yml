@@ -1,4 +1,4 @@
-name: Test and build Tampo
+name: Build Tampo APK
 on:
   push:
   workflow_dispatch:
@@ -8,59 +8,71 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+
+      # Works with the project at the repo root, in a subfolder, or uploaded as a single ZIP.
+      - name: Find the project
+        id: find
+        run: |
+          search() { find . -name settings.gradle.kts -not -path './.git/*' -printf '%h\n' | sort | head -n 1; }
+          dir=$(search)
+          if [ -z "$dir" ]; then
+            zip=$(find . -maxdepth 2 -iname 'Tampo*.zip' | sort -V | tail -n 1)
+            if [ -n "$zip" ]; then unzip -q "$zip" -d _src; dir=$(search); fi
+          fi
+          if [ -z "$dir" ]; then echo "::error::No Tampo project or Tampo ZIP found in this repository"; exit 1; fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
-      # GitHub's Ubuntu runners already include the Android SDK (the separate setup action failed on "tools").
+
       - name: Prepare Android SDK 35
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" || echo "SDK 35 already installed or will be fetched by Gradle"
-      - uses: gradle/actions/setup-gradle@v4
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" || echo "Gradle will fetch the SDK if needed"
 
-      # 1. Build the apps first. If this passes you get APKs even when a test or lint check fails later.
+      - uses: gradle/actions/setup-gradle@v5
+
       - name: Build the APKs
+        working-directory: ${{ steps.find.outputs.dir }}
         run: |
-          chmod +x gradlew
           set -o pipefail
-          ./gradlew assembleDebug assemblePreview --stacktrace --max-workers=3 2>&1 | tee build.log
-      - name: Show the build errors in the run summary
+          bash gradlew assembleDebug assemblePreview --stacktrace --max-workers=3 2>&1 | tee build.log
+
+      - name: Show build errors in the run summary
         if: failure()
+        working-directory: ${{ steps.find.outputs.dir }}
         run: |
           {
-            echo '### Build errors (copy these lines)'
+            echo '### Build errors'
             echo '```'
-            grep -E '^e: |^e:|What went wrong|Execution failed|error:|FAILED|Could not' -A3 build.log | head -120
+            grep -E '^e:|What went wrong|Execution failed|error:|FAILED|Could not' -A3 build.log | head -120
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+
+      - uses: actions/upload-artifact@v6
         with:
           name: Tampo-preview-apk
-          path: app/build/outputs/apk/preview/*.apk
-      - uses: actions/upload-artifact@v4
+          path: ${{ steps.find.outputs.dir }}/app/build/outputs/apk/preview/*.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v6
         with:
           name: Tampo-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: ${{ steps.find.outputs.dir }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
 
-      # 2. Then run the tests and lint. A failure here is reported but does not delete the APKs above.
+      # Runs after the upload, so a failing test never costs you the APK.
       - name: Run tests and lint
         continue-on-error: true
-        run: |
-          set -o pipefail
-          ./gradlew testDebugUnitTest lintDebug --continue --stacktrace --max-workers=3 2>&1 | tee test.log
-      - name: Show test and lint problems in the run summary
-        if: always()
-        run: |
-          {
-            echo '### Test and lint problems'
-            echo '```'
-            grep -E 'FAILED|What went wrong|Lint found|error:|Error:' -A3 test.log 2>/dev/null | head -80 || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+        working-directory: ${{ steps.find.outputs.dir }}
+        run: bash gradlew testDebugUnitTest lintDebug --continue --max-workers=3
+
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Tampo-test-reports
-          path: app/build/reports/
+          path: ${{ steps.find.outputs.dir }}/app/build/reports/
