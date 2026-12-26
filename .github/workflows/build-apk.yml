@@ -1,0 +1,66 @@
+name: Test and build Tampo
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      # GitHub's Ubuntu runners already include the Android SDK (the separate setup action failed on "tools").
+      - name: Prepare Android SDK 35
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" || echo "SDK 35 already installed or will be fetched by Gradle"
+      - uses: gradle/actions/setup-gradle@v4
+
+      # 1. Build the apps first. If this passes you get APKs even when a test or lint check fails later.
+      - name: Build the APKs
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew assembleDebug assemblePreview --stacktrace --max-workers=3 2>&1 | tee build.log
+      - name: Show the build errors in the run summary
+        if: failure()
+        run: |
+          {
+            echo '### Build errors (copy these lines)'
+            echo '```'
+            grep -E '^e: |^e:|What went wrong|Execution failed|error:|FAILED|Could not' -A3 build.log | head -120
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tampo-preview-apk
+          path: app/build/outputs/apk/preview/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tampo-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+
+      # 2. Then run the tests and lint. A failure here is reported but does not delete the APKs above.
+      - name: Run tests and lint
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest lintDebug --continue --stacktrace --max-workers=3 2>&1 | tee test.log
+      - name: Show test and lint problems in the run summary
+        if: always()
+        run: |
+          {
+            echo '### Test and lint problems'
+            echo '```'
+            grep -E 'FAILED|What went wrong|Lint found|error:|Error:' -A3 test.log 2>/dev/null | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Tampo-test-reports
+          path: app/build/reports/

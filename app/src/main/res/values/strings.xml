@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Tampo</string>
+    <string name="widget_prayer_desc">Next prayer with a live countdown and all five prayer times</string>
+    <string name="widget_tick_desc">Tick your five prayers each day</string>
+    <string name="widget_tasbih_desc">Tap to count your tasbih</string>
+    <string name="widget_square_desc">Square card: next prayer, countdown and Hijri date</string>
+    <string name="widget_tower_desc">Tall card: date, Hijri date, all five prayers and a countdown</string>
+</resources>
