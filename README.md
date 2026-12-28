@@ -25,6 +25,66 @@ An offline Android app for prayer times, jamat alarms, daily planning and Islami
 
 Tampo brings your five daily prayers, congregation (jamat) alarms and everyday planning together in one offline Android app. Choose a home layout that suits you, personalise its appearance, and keep your routine organised without an online account.
 
+## Screenshots
+
+Explore Tampo's interface and its four home-screen layouts.
+
+### Home screen layouts
+
+<table>
+  <tr>
+    <td align="center"><b>Mihrab</b><br><img src="docs/screenshots/mihrab.png" width="220" alt="Tampo Mihrab layout"></td>
+    <td align="center"><b>Agenda</b><br><img src="docs/screenshots/agenda.png" width="220" alt="Tampo Agenda layout"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Orbit</b><br><img src="docs/screenshots/orbit.png" width="220" alt="Tampo Orbit layout"></td>
+    <td align="center"><b>Mosaic</b><br><img src="docs/screenshots/mosaic.png" width="220" alt="Tampo Mosaic layout"></td>
+  </tr>
+</table>
+
+### Prayer, jamat and alarms
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/prayer.png" width="220" alt="Prayer timetable"><br><b>Prayer timetable</b></td>
+    <td align="center"><img src="docs/screenshots/jamat.png" width="220" alt="Jamat schedule"><br><b>Jamat schedule</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/alarm-health.png" width="220" alt="Alarm health"><br><b>Alarm health</b></td>
+    <td align="center"><img src="docs/screenshots/ringing-alarm.png" width="220" alt="Ringing alarm"><br><b>Ringing alarm</b></td>
+  </tr>
+</table>
+
+### Planning and daily tools
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/tasks.png" width="220" alt="Tasks"><br><b>Tasks</b></td>
+    <td align="center"><img src="docs/screenshots/habits.png" width="220" alt="Habits"><br><b>Habits</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/tasbih.png" width="220" alt="Tasbih counter"><br><b>Tasbih counter</b></td>
+    <td align="center"><img src="docs/screenshots/prayer-tools.png" width="220" alt="Prayer tools"><br><b>Prayer tools</b></td>
+  </tr>
+</table>
+
+### Personalisation and privacy
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/appearance.png" width="220" alt="Appearance settings"><br><b>Appearance</b></td>
+    <td align="center"><img src="docs/screenshots/urdu-mode.png" width="220" alt="Urdu interface"><br><b>Urdu interface</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/arabic-mode.png" width="220" alt="Arabic interface"><br><b>Arabic interface</b></td>
+    <td align="center"><img src="docs/screenshots/private-notes.png" width="220" alt="Private notes"><br><b>Private notes</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/security.png" width="220" alt="Security settings"><br><b>Security</b></td>
+    <td align="center"></td>
+  </tr>
+</table>
+
 ## Features
 
 ### Prayer and Islamic tools
