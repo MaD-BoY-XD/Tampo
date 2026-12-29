@@ -8,9 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="docs/btn-apk.svg" alt="Download APK" width="300"></a>
-  &nbsp;
-  <a href="../../releases/latest"><img src="docs/btn-preview.svg" alt="Preview build" width="300"></a>
+  <a href="../../releases/latest"><strong>Download APK</strong></a>
+  &nbsp;·&nbsp;
+  <a href="../../releases/latest"><strong>Preview build</strong></a>
 </p>
 
 <p align="center">
